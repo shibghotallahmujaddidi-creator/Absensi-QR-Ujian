@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:Arial,sans-serif;margin:0;background:#f4f6fa;color:#1f2937}
+  .wrap{max-width:480px;margin:0 auto;padding:14px}
+  h1{font-size:18px;margin:6px 0 2px;color:#1f3864}
+  .sub{font-size:12px;color:#6b7280;margin-bottom:12px}
+  .box{background:#fff;border:2px solid #d1d5db;border-radius:12px;padding:12px;margin-bottom:10px}
+  .box.ok{border-color:#16a34a;background:#f0fdf4}
+  .lbl{font-size:12px;color:#6b7280}
+  .val{font-size:22px;font-weight:bold;min-height:28px}
+  input{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border:2px solid #1f3864;border-radius:10px}
+  button{width:100%;font-size:16px;padding:12px;margin-top:8px;border:0;border-radius:10px;background:#1f3864;color:#fff}
+  button.sec{background:#e5e7eb;color:#111}
+  #hasil{display:none;border-radius:12px;padding:14px;margin-top:10px;font-size:16px}
+  #hasil.good{display:block;background:#dcfce7;border:2px solid #16a34a}
+  #hasil.wait{display:block;background:#e0f2fe;border:2px solid #38bdf8}
+  .wk{font-size:12px;color:#6b7280;margin-top:6px}
+  #hasil.bad{display:block;background:#fee2e2;border:2px solid #dc2626}
+  #reader{width:100%;margin-top:8px}
+  .hint{font-size:12px;color:#6b7280;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Absensi Pengawas ASAS</h1>
+  <div class="sub">MTs Attaqwa Putra 2026/2027 &mdash; scan QR guru, lalu QR ruang</div>
+
+  <div class="box" id="bG"><div class="lbl">1. QR GURU</div><div class="val" id="vG">belum</div></div>
+  <div class="box" id="bR"><div class="lbl">2. QR RUANG</div><div class="val" id="vR">belum</div></div>
+
+  <input id="inp" type="text" inputmode="text" autocomplete="off" placeholder="Scan di sini / ketik: G24 lalu R05">
+  <button id="btnKamera">Buka kamera</button>
+  <div id="reader"></div>
+  <button class="sec" id="btnReset">Ulangi</button>
+
+  <div id="hasil"></div>
+  <div class="hint">Jika kamera di halaman ini tidak mau terbuka, scan QR memakai kamera bawaan HP. Atau ketik kode: G + nomor guru, R + nomor ruang.</div>
+</div>
+
+<script>
+var INIT = <?!= init ?>;
+function $(i){ return document.getElementById(i); }
+var KEY = 'absensi_pending_v1';
+var S = {g: '', r: '', t: 0};
+var sending = false;
+var scanner = null;
+var OFF = INIT.now ? INIT.now - Date.now() : 0;       // selisih jam HP dan jam server
+var lastTxt = '', lastT = 0;
+
+function dalamPU(){
+  var t = Date.now() + OFF;
+  return (INIT.puw || []).some(function(w){ return t >= w[0] && t <= w[1]; });
+}
+function load(){
+  try { var o = JSON.parse(localStorage.getItem(KEY) || '{}');
+        if (o.t && (Date.now() - o.t) < 10*60*1000) S = o; } catch(e){}
+}
+function save(){ try { S.t = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function clearAll(){ S = {g:'', r:'', t:0}; try { localStorage.removeItem(KEY); } catch(e){} render(); }
+
+function render(){
+  $('vG').textContent = S.g ? ('Kode ' + S.g) : 'belum';
+  $('vR').textContent = S.r ? ('Ruang ' + S.r) : 'belum';
+  $('bG').className = 'box' + (S.g ? ' ok' : '');
+  $('bR').className = 'box' + (S.r ? ' ok' : '');
+}
+
+// Mengenali isi QR: link (?g=24 / ?r=5 / ?p=3) atau teks G24 / R05 / P03
+function parse(text){
+  text = String(text || '').trim();
+  var m = text.match(/[?&]g=(\d+)/i); if (m) return {t:'g', n:parseInt(m[1],10)};
+  m = text.match(/[?&]r=(\d+)/i);    if (m) return {t:'r', n:parseInt(m[1],10)};
+  m = text.match(/[?&]p=(\d+)/i);    if (m) return {t:'p', n:parseInt(m[1],10)};
+  m = text.match(/^p\s*0*(\d+)$/i);  if (m) return {t:'p', n:parseInt(m[1],10)};
+  m = text.match(/^g\s*0*(\d+)$/i);  if (m) return {t:'g', n:parseInt(m[1],10)};
+  m = text.match(/^r\s*0*(\d+)$/i);  if (m) return {t:'r', n:parseInt(m[1],10)};
+  return null;
+}
+
+function tunggu(t){ var el = $('hasil'); el.className = 'wait'; el.textContent = t; }
+function dtk(t0){ return ((Date.now() - t0) / 1000).toFixed(1).replace('.', ','); }
+function tampil(res, baris, t0){
+  var el = $('hasil'); el.className = res.ok ? 'good' : 'bad';
+  el.innerHTML = '<b>' + (res.ok ? 'TERCATAT' : 'DITOLAK') + '</b><br>' + baris + '<div class="wk">Selesai dalam ' + dtk(t0) + ' detik</div>';
+  if (navigator.vibrate) navigator.vibrate(res.ok ? 150 : [200,100,200]);
+}
+
+function handle(text){
+  var now = Date.now();
+  if (text === lastTxt && now - lastT < 2500) return;     // kamera membaca QR yang sama berulang: abaikan
+  lastTxt = text; lastT = now;
+  var p = parse(text);
+  if (!p || !(p.n > 0)) { showBad('QR tidak dikenali: ' + text); return; }
+  if (p.t === 'p') {
+    var t1 = Date.now(); tunggu('Memproses...');
+    google.script.run
+      .withSuccessHandler(function(res){
+        tampil(res, res.nama + '<br>' + res.jabatan + '<br>' + res.ket + (res.slot ? '<br>' + res.slot : ''), t1); stopCam();
+      })
+      .withFailureHandler(function(err){ showBad('Gagal: ' + (err && err.message ? err.message : err)); })
+      .catatPanitia(p.n);
+    return;
+  }
+  if (p.t === 'g') {
+    var lanjut = function(){ S.g = p.n; save(); render(); maybeSend(); };
+    if (!dalamPU()) {            // di luar jam PU: langsung simpan di HP, tanpa menunggu server
+      hideHasil(); lanjut(); return;
+    }
+    var t2 = Date.now(); tunggu('Memeriksa kode...');
+    google.script.run
+      .withSuccessHandler(function(res){
+        if (res && res.handled) {
+          tampil(res, res.nama + '<br>Penguji Program Unggulan' + (res.kelas ? '<br>Kelas ' + res.kelas + ' &middot; ' + res.mapel : '') + '<br>' + res.ket, t2);
+          clearAll(); stopCam();
+        } else { hideHasil(); lanjut(); }
+      })
+      .withFailureHandler(function(){ hideHasil(); lanjut(); })
+      .catatPU(p.n);
+    return;
+  }
+  hideHasil(); S.r = p.n; save(); render(); maybeSend();
+}
+
+function maybeSend(){
+  if (!S.g || !S.r || sending) return;
+  sending = true;
+  var t0 = Date.now(); tunggu('Memproses...');
+  google.script.run
+    .withSuccessHandler(function(res){
+      sending = false; clearAll(); stopCam();
+      tampil(res, res.nama + '<br>Ruang ' + res.ruang + (res.sesi ? '<br>' + res.sesi : '') + '<br>' + res.ket, t0);
+      $('inp').focus();
+    })
+    .withFailureHandler(function(err){ sending = false; showBad('Gagal: ' + (err && err.message ? err.message : err)); })
+    .catatScan(S.g, S.r);
+}
+
+function showBad(t){ var el = $('hasil'); el.className = 'bad'; el.textContent = t; }
+function hideHasil(){ $('hasil').className = ''; $('hasil').style.display = ''; }
+
+// Input ketik / scanner fisik (mengetik lalu Enter)
+$('inp').addEventListener('keydown', function(e){
+  if (e.key === 'Enter'){ var v = this.value; this.value = ''; lastTxt = ''; handle(v); }
+});
+$('btnReset').onclick = function(){ clearAll(); hideHasil(); lastTxt = ''; };
+
+// Kamera. Pustaka dimuat lebih awal (di latar belakang) supaya tombol Buka kamera langsung bekerja.
+var camReady = false, camLoading = false;
+function muatPustaka(cb){
+  if (camReady) { cb && cb(true); return; }
+  if (camLoading) { setTimeout(function(){ muatPustaka(cb); }, 150); return; }
+  camLoading = true;
+  var s = document.createElement('script');
+  s.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+  s.onload = function(){ camReady = true; camLoading = false; cb && cb(true); };
+  s.onerror = function(){ camLoading = false; cb && cb(false); };
+  document.body.appendChild(s);
+}
+function stopCam(){ if (scanner){ scanner.stop().catch(function(){}); scanner = null; $('reader').innerHTML = ''; } }
+$('btnKamera').onclick = function(){
+  if (scanner){ stopCam(); return; }
+  muatPustaka(function(ok){
+    if (!ok) { showBad('Pustaka kamera gagal dimuat. Pakai kamera bawaan HP.'); return; }
+    try {
+      var cfg = { verbose: false, experimentalFeatures: { useBarCodeDetectorIfSupported: true } };
+      if (window.Html5QrcodeSupportedFormats) cfg.formatsToSupport = [Html5QrcodeSupportedFormats.QR_CODE];
+      scanner = new Html5Qrcode('reader', cfg);
+      scanner.start({facingMode:'environment'}, {fps:20, qrbox:{width:240, height:240}, aspectRatio:1.0, disableFlip:true},
+        function(txt){ handle(txt); },
+        function(){}
+      ).catch(function(){ scanner = null; showBad('Kamera diblokir di halaman ini. Pakai kamera bawaan HP untuk scan QR.'); });
+    } catch(e){ showBad('Kamera tidak bisa dibuka. Pakai kamera bawaan HP.'); }
+  });
+};
+
+load();
+if (INIT.g) { S.g = INIT.g; }
+if (INIT.r) { S.r = INIT.r; }
+if (INIT.g || INIT.r) save();
+render();
+maybeSend();
+setTimeout(function(){ muatPustaka(); }, 800);
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<title>Pratinjau Scanner</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" media="print" onload="this.media='all'">
+<style>
+/* TEMA: EdTech / Mobile Learning. Ganti warna cukup di baris :root ini. */
+:root{--biru:#1c74e8;--biru2:#1257b8;--kuning:#ffc72e;--kuning2:#d99a00;--hijau:#1fa855;--merah:#e5484d;--ink:#17315c;--mut:#5a6f93;--line:#d6e3f5;--bg:#f2f8ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,"Segoe UI",Roboto,Arial,sans-serif}
+.top{background:var(--biru);color:#fff;padding:18px 18px 64px;border-radius:0 0 32px 32px}
+.topin{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.topin>div{flex:1;min-width:0}
+.topin svg{width:92px;height:92px;flex:none;margin-bottom:-14px}
+h1{font:600 25px/1.12 Fredoka,Nunito,Arial,sans-serif;margin:0 0 5px}
+.sub{font-size:14px;color:#e3efff}
+.wrap{max-width:480px;margin:-46px auto 0;padding:0 14px 28px}
+.lesson{background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:24px;padding:16px}
+.prog{height:14px;border-radius:99px;background:#e4edf9;overflow:hidden;margin-bottom:14px}
+.prog div{height:100%;width:6%;border-radius:99px;background:var(--kuning);transition:width .35s}
+.prog div.full{background:var(--hijau)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.box{border:2px solid var(--line);border-radius:18px;padding:12px;background:#fff;text-align:center}
+.box svg{width:44px;height:44px;display:block;margin:0 auto 6px}
+.box.ok{border-color:#7fd6a1;background:#eafaf0}
+.box.ok .val{color:#137a3b}
+.lbl{font-size:13px;color:var(--mut)}
+.val{font:600 20px/1.2 Fredoka,Nunito,Arial,sans-serif;min-height:26px}
+input{width:100%;font:700 17px Nunito,Arial,sans-serif;color:var(--ink);padding:13px 14px;border:2px solid var(--line);border-radius:16px;background:#f7fbff;margin-top:12px}
+input::placeholder{color:#6d81a3}
+input:focus{outline:3px solid #a9ccfb;border-color:var(--biru)}
+button{width:100%;font:600 19px Fredoka,Nunito,Arial,sans-serif;padding:14px;border:0;border-radius:18px;background:var(--biru);color:#fff;box-shadow:0 5px 0 var(--biru2);margin-bottom:5px;cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--biru2)}
+button:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
+button.sec{background:#fff;color:var(--biru2);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-size:16px;padding:10px;margin-top:12px}
+button.sec:active{box-shadow:0 1px 0 var(--line)}
+#reader{width:100%;margin-top:10px;border-radius:18px;overflow:hidden}
+#hasil{display:none;border-radius:20px;padding:16px;margin-top:14px;font-size:16px;border:2px solid;border-bottom-width:5px}
+#hasil b{font:600 24px/1.2 Fredoka,Nunito,Arial,sans-serif}
+#hasil.good,#hasil.bad,#hasil.wait{display:block}
+#hasil.good{background:#e5f9ed;border-color:#7fd6a1;color:#0f5c2d;animation:pop .3s ease-out}
+#hasil.wait{background:#fff6da;border-color:#ffd666;color:#6b4b00}
+#hasil.bad{background:#ffeceb;border-color:#f6a5a5;color:#8f1d22}
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.02)}100%{transform:none}}
+.wk{font-size:13px;opacity:.85;margin-top:6px}
+.hint{font-size:14px;color:var(--mut);margin:14px 4px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><div class="topin">
+  <div><h1>Absensi Pengawas ASAS</h1><div class="sub">MTs Attaqwa Putra 2026/2027</div></div>
+  <svg viewBox="0 0 92 92" aria-hidden="true"><rect x="22" y="6" width="48" height="82" rx="11" fill="#17315c"/><rect x="27" y="14" width="38" height="62" rx="5" fill="#fff"/><g fill="#17315c"><path d="M32 22h11v11H32zM49 22h11v11H49zM32 39h11v11H32z"/><path d="M49 39h5v5h-5zM55 45h5v5h-5z"/></g><path d="M35.500 25.500h4v4h-4zM52.500 25.500h4v4h-4zM35.500 42.500h4v4h-4z" fill="#fff"/><rect x="25" y="34.500" width="42" height="3" rx="1.500" fill="#e5484d"/><circle cx="70" cy="68" r="16" fill="#ffc72e"/><path d="M62.500 68.500l5.500 5.500 10-11" fill="none" stroke="#17315c" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div></div>
+<div class="wrap">
+  <div class="lesson">
+    <div class="prog"><div id="prog"></div></div>
+    <div class="steps">
+      <div class="box" id="bG"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="7" y="5" width="30" height="35" rx="7" fill="#1c74e8"/><circle cx="22" cy="17" r="6" fill="#fff"/><path d="M11.500 33c1.500-7 5.500-9 10.500-9s9 2 10.500 9z" fill="#fff"/><rect x="17" y="2" width="10" height="6" rx="3" fill="#ffc72e"/></svg><div class="lbl">1. Scan QR guru</div><div class="val" id="vG">belum</div></div>
+      <div class="box" id="bR"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="9" y="4" width="26" height="36" rx="4" fill="#ff8a3d"/><rect x="13" y="9" width="18" height="11" rx="2" fill="#fff"/><circle cx="30" cy="27" r="2.400" fill="#17315c"/><rect x="4" y="38" width="36" height="4" rx="2" fill="#17315c"/></svg><div class="lbl">2. Scan QR ruang</div><div class="val" id="vR">belum</div></div>
+    </div>
+    <button id="btnKamera">Buka kamera</button>
+    <div id="reader"></div>
+    <input id="inp" type="text" inputmode="text" autocomplete="off" aria-label="Kode guru atau ruang" placeholder="Atau ketik kode: G24, lalu R05">
+    <div id="hasil" role="status"></div>
+    <button class="sec" id="btnReset">Ulangi dari awal</button>
+  </div>
+  <div class="hint">Kamera di halaman ini tidak mau terbuka? Scan QR memakai kamera bawaan HP, atau ketik kode: G + nomor guru, R + nomor ruang.</div>
+</div>
+
+<script>
+window.google={script:{run:{withSuccessHandler:function(f){var o=Object.create(this);o._s=f;return o;},withFailureHandler:function(){return this;},
+catatScan:function(g,r){var s=this._s;setTimeout(function(){s(r<=25?{ok:true,nama:'Contoh Pengawas '+g,ruang:r,sesi:'Kamis, 3 Des 2026, jam ke-1',ket:'Hadir tepat waktu'}:{ok:false,nama:'Contoh Pengawas '+g,ruang:r,sesi:'',ket:'Tidak ada jadwal di ruang ini.'})},900)},
+catatPanitia:function(p){var s=this._s;setTimeout(function(){s({ok:true,nama:'Contoh Panitia '+p,jabatan:'Sekretaris',ket:'Hadir tercatat',slot:'Kamis, 3 Des 2026'})},700)},catatPU:function(){}}}};
+</script>
+<script>
+var INIT = {g:"",r:"",puw:[],now:Date.now()};
+function $(i){ return document.getElementById(i); }
+var KEY = 'absensi_pending_v1';
+var S = {g: '', r: '', t: 0};
+var sending = false;
+var scanner = null;
+var OFF = INIT.now ? INIT.now - Date.now() : 0;       // selisih jam HP dan jam server
+var lastTxt = '', lastT = 0;
+
+function dalamPU(){
+  var t = Date.now() + OFF;
+  return (INIT.puw || []).some(function(w){ return t >= w[0] && t <= w[1]; });
+}
+function load(){
+  try { var o = JSON.parse(localStorage.getItem(KEY) || '{}');
+        if (o.t && (Date.now() - o.t) < 10*60*1000) S = o; } catch(e){}
+}
+function save(){ try { S.t = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function clearAll(){ S = {g:'', r:'', t:0}; try { localStorage.removeItem(KEY); } catch(e){} render(); }
+
+function render(){
+  $('vG').textContent = S.g ? ('Kode ' + S.g) : 'belum';
+  $('vR').textContent = S.r ? ('Ruang ' + S.r) : 'belum';
+  $('bG').className = 'box' + (S.g ? ' ok' : '');
+  $('bR').className = 'box' + (S.r ? ' ok' : '');
+  maju(S.g && S.r ? 90 : (S.g || S.r) ? 50 : 6);
+}
+
+// Mengenali isi QR: link (?g=24 / ?r=5 / ?p=3) atau teks G24 / R05 / P03
+function parse(text){
+  text = String(text || '').trim();
+  var m = text.match(/[?&]g=(\d+)/i); if (m) return {t:'g', n:parseInt(m[1],10)};
+  m = text.match(/[?&]r=(\d+)/i);    if (m) return {t:'r', n:parseInt(m[1],10)};
+  m = text.match(/[?&]p=(\d+)/i);    if (m) return {t:'p', n:parseInt(m[1],10)};
+  m = text.match(/^p\s*0*(\d+)$/i);  if (m) return {t:'p', n:parseInt(m[1],10)};
+  m = text.match(/^g\s*0*(\d+)$/i);  if (m) return {t:'g', n:parseInt(m[1],10)};
+  m = text.match(/^r\s*0*(\d+)$/i);  if (m) return {t:'r', n:parseInt(m[1],10)};
+  return null;
+}
+
+function maju(p){ var b = $('prog'); b.style.width = p + '%'; b.className = p >= 100 ? 'full' : ''; }
+function tunggu(t){ var el = $('hasil'); el.className = 'wait'; el.textContent = t; }
+function dtk(t0){ return ((Date.now() - t0) / 1000).toFixed(1).replace('.', ','); }
+function tampil(res, baris, t0){
+  var el = $('hasil'); el.className = res.ok ? 'good' : 'bad';
+  el.innerHTML = '<b>' + (res.ok ? 'Hadir tercatat!' : 'Belum tercatat') + '</b><br>' + baris + '<div class="wk">Selesai dalam ' + dtk(t0) + ' detik</div>';
+  maju(res.ok ? 100 : 6);
+  if (navigator.vibrate) navigator.vibrate(res.ok ? 150 : [200,100,200]);
+}
+
+function handle(text){
+  var now = Date.now();
+  if (text === lastTxt && now - lastT < 2500) return;     // kamera membaca QR yang sama berulang: abaikan
+  lastTxt = text; lastT = now;
+  var p = parse(text);
+  if (!p || !(p.n > 0)) { showBad('QR tidak dikenali: ' + text); return; }
+  if (p.t === 'p') {
+    var t1 = Date.now(); tunggu('Memproses...');
+    google.script.run
+      .withSuccessHandler(function(res){
+        tampil(res, res.nama + '<br>' + res.jabatan + '<br>' + res.ket + (res.slot ? '<br>' + res.slot : ''), t1); stopCam();
+      })
+      .withFailureHandler(function(err){ showBad('Gagal: ' + (err && err.message ? err.message : err)); })
+      .catatPanitia(p.n);
+    return;
+  }
+  if (p.t === 'g') {
+    var lanjut = function(){ S.g = p.n; save(); render(); maybeSend(); };
+    if (!dalamPU()) {            // di luar jam PU: langsung simpan di HP, tanpa menunggu server
+      hideHasil(); lanjut(); return;
+    }
+    var t2 = Date.now(); tunggu('Memeriksa kode...');
+    google.script.run
+      .withSuccessHandler(function(res){
+        if (res && res.handled) {
+          tampil(res, res.nama + '<br>Penguji Program Unggulan' + (res.kelas ? '<br>Kelas ' + res.kelas + ' &middot; ' + res.mapel : '') + '<br>' + res.ket, t2);
+          clearAll(); if (res.ok) maju(100); stopCam();
+        } else { hideHasil(); lanjut(); }
+      })
+      .withFailureHandler(function(){ hideHasil(); lanjut(); })
+      .catatPU(p.n);
+    return;
+  }
+  hideHasil(); S.r = p.n; save(); render(); maybeSend();
+}
+
+function maybeSend(){
+  if (!S.g || !S.r || sending) return;
+  sending = true;
+  var t0 = Date.now(); tunggu('Memproses...');
+  google.script.run
+    .withSuccessHandler(function(res){
+      sending = false; clearAll(); stopCam();
+      tampil(res, res.nama + '<br>Ruang ' + res.ruang + (res.sesi ? '<br>' + res.sesi : '') + '<br>' + res.ket, t0);
+      $('inp').focus();
+    })
+    .withFailureHandler(function(err){ sending = false; showBad('Gagal: ' + (err && err.message ? err.message : err)); })
+    .catatScan(S.g, S.r);
+}
+
+function showBad(t){ var el = $('hasil'); el.className = 'bad'; el.textContent = t; }
+function hideHasil(){ $('hasil').className = ''; $('hasil').style.display = ''; }
+
+// Input ketik / scanner fisik (mengetik lalu Enter)
+$('inp').addEventListener('keydown', function(e){
+  if (e.key === 'Enter'){ var v = this.value; this.value = ''; lastTxt = ''; handle(v); }
+});
+$('btnReset').onclick = function(){ clearAll(); hideHasil(); lastTxt = ''; };
+
+// Kamera. Pustaka dimuat lebih awal (di latar belakang) supaya tombol Buka kamera langsung bekerja.
+var camReady = false, camLoading = false;
+function muatPustaka(cb){
+  if (camReady) { cb && cb(true); return; }
+  if (camLoading) { setTimeout(function(){ muatPustaka(cb); }, 150); return; }
+  camLoading = true;
+  var s = document.createElement('script');
+  s.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+  s.onload = function(){ camReady = true; camLoading = false; cb && cb(true); };
+  s.onerror = function(){ camLoading = false; cb && cb(false); };
+  document.body.appendChild(s);
+}
+function stopCam(){ if (scanner){ scanner.stop().catch(function(){}); scanner = null; $('reader').innerHTML = ''; } }
+$('btnKamera').onclick = function(){
+  if (scanner){ stopCam(); return; }
+  muatPustaka(function(ok){
+    if (!ok) { showBad('Pustaka kamera gagal dimuat. Pakai kamera bawaan HP.'); return; }
+    try {
+      var cfg = { verbose: false, experimentalFeatures: { useBarCodeDetectorIfSupported: true } };
+      if (window.Html5QrcodeSupportedFormats) cfg.formatsToSupport = [Html5QrcodeSupportedFormats.QR_CODE];
+      scanner = new Html5Qrcode('reader', cfg);
+      scanner.start({facingMode:'environment'}, {fps:20, qrbox:{width:240, height:240}, aspectRatio:1.0, disableFlip:true},
+        function(txt){ handle(txt); },
+        function(){}
+      ).catch(function(){ scanner = null; showBad('Kamera diblokir di halaman ini. Pakai kamera bawaan HP untuk scan QR.'); });
+    } catch(e){ showBad('Kamera tidak bisa dibuka. Pakai kamera bawaan HP.'); }
+  });
+};
+
+load();
+if (INIT.g) { S.g = INIT.g; }
+if (INIT.r) { S.r = INIT.r; }
+if (INIT.g || INIT.r) save();
+render();
+maybeSend();
+setTimeout(function(){ muatPustaka(); }, 800);
+</script>
+</body>
+</html>

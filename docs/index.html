@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Pratinjau Tema EdTech</title>
+<meta name="claude:search" content="Pratinjau tema EdTech / mobile learning untuk aplikasi absensi pengawas ujian ASAS. Menampilkan halaman scanner, monitor, layar TV, dan hasil scan dalam bingkai HP dan TV, warna biru dan kuning, memakai data contoh.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@700;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}body{color-scheme:light;margin:0;background:#ffc72e;color:#17315c;font:700 16px/1.5 Nunito,Arial,sans-serif;min-height:100vh}
+main{max-width:1160px;margin:0 auto;padding:22px 16px 40px}
+h1{font:600 34px/1.05 Fredoka,Nunito,Arial,sans-serif;margin:0 0 6px}p{margin:0 0 16px;max-width:62ch}
+.tb{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+button{font:800 16px Nunito,Arial,sans-serif;min-height:46px;padding:8px 16px;border:0;border-radius:16px;background:#fff;color:#17315c;box-shadow:0 4px 0 #d99a00;cursor:pointer}
+button[aria-pressed=true]{background:#17315c;color:#fff}button:focus-visible{outline:3px solid #17315c;outline-offset:3px}
+.hp{width:100%;max-width:414px;height:min(820px,calc(100vh - 40px));min-height:560px;margin:0 auto;border:10px solid #17315c;border-radius:42px;overflow:hidden;background:#f2f8ff}
+.tv{border:10px solid #17315c;border-radius:18px;aspect-ratio:16/9;overflow:hidden;background:#1c74e8;margin-bottom:16px}
+iframe{border:0;width:100%;height:100%;display:block}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Tema EdTech absensi ASAS</h1><p id="ket"></p>
+<div class="tb" id="tb"></div>
+<div id="hp" class="hp"><iframe id="f1" title="Pratinjau di HP"></iframe></div>
+<div id="tvw" hidden><div class="tv"><iframe id="f2" title="Pratinjau layar TV"></iframe></div><div class="tb" id="sk"></div></div>
+</main><script>{
+const $=i=>document.getElementById(i),V=[['Monitor','monitor.html','Ketuk titik di Perjalanan ujian, kotak menu, atau tombol di bawah layar. Semua angka adalah data contoh.'],['Scanner','scanner.html','Coba ketik G24 lalu Enter, kemudian R05 lalu Enter. Kamera tidak aktif di pratinjau.'],['Layar TV','tv.html','Slide berganti tiap 12 detik. Pilih keadaan ujian di bawah layar.'],['Hasil scan panitia','hasil.html','Halaman yang muncul setelah panitia scan QR pribadinya. Nama hanya contoh.']];
+const buka=n=>{const v=V[n],tv=n===2;$('ket').textContent=v[2];$('hp').hidden=tv;$('tvw').hidden=!tv;const f=$(tv?'f2':'f1');f.src=v[1];[...$('tb').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n))};
+V.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v[0];b.onclick=()=>buka(i);$('tb').append(b)});
+const kirim=d=>$('f2').contentWindow.postMessage(d,'*');
+[['Slide sebelumnya',{go:-1}],['Slide berikutnya',{go:1}],...['Sebelum mulai','Sedang ujian','Istirahat','Program Unggulan','Selesai'].map(s=>[s,{sk:s}])].forEach(([t,d])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>kirim(d);$('sk').append(b)});
+buka(0);
+}</script></body></html>
