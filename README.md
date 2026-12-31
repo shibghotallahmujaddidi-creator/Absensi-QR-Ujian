@@ -4,6 +4,10 @@ Sistem absensi pengawas ujian berbasis QR code, Google Sheets, dan Google Apps S
 
 Pengawas cukup scan QR guru, lalu QR ruang. Kehadiran langsung tercatat, panitia memantau dari HP, dan laporan Excel bisa diunduh untuk bendahara.
 
+**[Coba demonya langsung di browser](https://shibghotallahmujaddidi-creator.github.io/Absensi-QR-Ujian/)** (data contoh, tanpa memasang apa pun)
+
+Buka satu halaman saja: [Monitor](https://shibghotallahmujaddidi-creator.github.io/Absensi-QR-Ujian/monitor.html) | [Scanner](https://shibghotallahmujaddidi-creator.github.io/Absensi-QR-Ujian/scanner.html) | [Layar TV](https://shibghotallahmujaddidi-creator.github.io/Absensi-QR-Ujian/tv.html)
+
 [![Video pratinjau](media/sampul-video.jpg)](media/video-pratinjau.mp4)
 
 Video 30 detik: [mendatar](media/video-pratinjau.mp4) | [potret](media/video-pratinjau-potret.mp4)
@@ -43,7 +47,7 @@ Video 30 detik: [mendatar](media/video-pratinjau.mp4) | [potret](media/video-pra
 | `apps-script/` | Kode aplikasi, tema EdTech |
 | `apps-script-tema-hijau/` | Kode yang sama dengan tema awal hijau-emas |
 | `template-sheet/` | Template Google Sheets (nama sudah disamarkan) |
-| `docs/` | Demo yang bisa dibuka di browser, memakai data contoh |
+| `docs/` | Kode [demo](https://shibghotallahmujaddidi-creator.github.io/Absensi-QR-Ujian/) yang tampil lewat GitHub Pages, memakai data contoh |
 | `media/` | Video dan tangkapan layar |
 
 ## Cara memasang
